@@ -1,72 +1,32 @@
 #!/usr/bin/env bash
 # Builds the documentation of every released version and of main, and puts them in one site (./public):
 #
-#   /            the latest released version
-#   /1.4.0/      each released version, built from its own tag (its sources, its docs)
-#   /next/       main
-#   /versions.json   what the version selector lists
+#   /               the latest released version
+#   /1.2.3/         each released version, built from its own tag (its sources, its docs)
+#   /next/          main, the unreleased state
+#   /versions.json  what the version selector lists
 #
-# GitLab Pages has one site per project and deploys only from the default branch, so this runs there and
-# rebuilds the versions from their tags: nothing has to be kept between two runs.
+# GitHub Pages has one site per repository, so this runs after a release and rebuilds every version from its tag:
+# nothing has to be kept between two runs. A tag that has no docs/package.json predates the documentation and is skipped.
+#
+# Environment (all optional):
+#   DOCS_SITE_ROOT  where the site is served: "/" on a domain, "/php-dev-tools/" on GitHub Pages (default "/")
+#   DOCS_SITE_URL   the origin of the site, for the sitemap and the canonical links
+#   DOCS_NEXT_DIR   a folder to document as "next" instead of HEAD (to try the site with uncommitted work)
 set -euo pipefail
-
-cd "$(dirname "$0")/../.."
-
-# In CI the checkout belongs to another user than the one of the job: git refuses it otherwise.
-if [ -n "${CI:-}" ]; then
-  git config --global --add safe.directory "$PWD"
-fi
 
 root=$(git rev-parse --show-toplevel)
 out="$root/public"
 work=$(mktemp -d)
-export npm_config_cache="${npm_config_cache:-$root/.npm}"
+trap 'rm -rf "$work"; git worktree prune' EXIT
 
-# Where the site is served: "/" on GitLab.com (unique domain), "/Repository/" on GitHub Pages.
 site_root="${DOCS_SITE_ROOT:-/}"
-# What a version needs to build its docs (the docs, and the files they read).
-archive_paths="${DOCS_ARCHIVE_PATHS:-docs README.md composer.json src}"
+# What a folder given as "next" needs to build its docs: the docs, and the files they read.
+copied_paths="docs composer.json composer.lock src config stubs assets README.md LICENSE"
 
 rm -rf "$out"
 mkdir -p "$out"
-
-# The repository the sources are linked to (GitLab gives it; GitHub is built below).
-export DOCS_REPOSITORY_URL="${DOCS_REPOSITORY_URL:-${CI_PROJECT_URL:-}}"
-
-# On GitHub Actions the build information has other names: give it the ones of the docs config.
-if [ -n "${GITHUB_ACTIONS:-}" ]; then
-  export CI_PROJECT_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
-  export CI_PIPELINE_ID="${GITHUB_RUN_ID}"
-  export CI_PIPELINE_URL="${CI_PROJECT_URL}/actions/runs/${GITHUB_RUN_ID}"
-  export CI_COMMIT_REF_NAME="${GITHUB_REF_NAME}"
-  export CI_COMMIT_SHA="${GITHUB_SHA}"
-  CI_COMMIT_SHORT_SHA=$(git rev-parse --short "$GITHUB_SHA")
-  export CI_COMMIT_SHORT_SHA
-  CI_COMMIT_TIMESTAMP=$(git log -1 --format=%cI "$GITHUB_SHA")
-  export CI_COMMIT_TIMESTAMP
-fi
-
-export DOCS_REPOSITORY_URL="${DOCS_REPOSITORY_URL:-${CI_PROJECT_URL:-}}"
-
-# What built main, to give back to it at the end.
-main_ref="${CI_COMMIT_REF_NAME-}"
-main_sha="${CI_COMMIT_SHA-}"
-main_short="${CI_COMMIT_SHORT_SHA-}"
-main_time="${CI_COMMIT_TIMESTAMP-}"
-
 git fetch --quiet --tags origin 2>/dev/null || true
-
-# Build the docs of a source tree: build <directory> <version> <base> <destination> <source ref>
-build() {
-  (
-    cd "$1/docs"
-    npm ci --no-audit --no-fund --silent
-    DOCS_VERSION="$2" DOCS_BASE="$3" DOCS_ROOT="$site_root" DOCS_SOURCE_REF="$5" npm run build --silent
-    rm -rf "$4"
-    mkdir -p "$4"
-    cp -R .vitepress/dist/. "$4/"
-  )
-}
 
 # The released versions that have a documentation, oldest first.
 versions=()
@@ -75,60 +35,70 @@ for tag in $(git tag -l | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V); do
     versions+=("$tag")
   fi
 done
+latest=""
+[ "${#versions[@]}" -gt 0 ] && latest="${versions[${#versions[@]} - 1]}"
+
+# build <source directory> <version> <folder of the site> <destination> <source ref>
+build() {
+  (
+    cd "$1"
+    # The site reads the configs and the classes of the package: the dependencies are installed at the root (PHP and
+    # Composer are needed), then the ones of the site.
+    composer install --no-interaction --no-progress --prefer-dist --quiet
+    (cd docs && npm ci --no-audit --no-fund --silent)
+    cd docs
+    # The versions before the current site (VitePress) read DOCS_BASE, DOCS_ROOT and DOCS_SOURCE_REF: both sets are given.
+    DOCS_VERSION="$2" DOCS_LATEST="$latest" DOCS_SITE_ROOT="$site_root" DOCS_FOLDER="$3" DOCS_OUT="$work/dist-$2-$3" \
+      DOCS_BASE="${site_root}$3" DOCS_ROOT="$site_root" DOCS_SOURCE_REF="$5" npm run build --silent
+    built="$work/dist-$2-$3"
+    [ -d .vitepress/dist ] && built=.vitepress/dist
+    # A build that is not one of production ships the warning of the search instead of the search.
+    if grep -rq "Search is only available in production builds" "$built"; then
+      echo "docs: the site of $2 was not built for production (NODE_ENV)." >&2
+      exit 1
+    fi
+    rm -rf "$4"
+    mkdir -p "$4"
+    cp -R "$built/." "$4/"
+  )
+}
 
 for tag in "${versions[@]}"; do
   echo "== documentation of $tag"
-  mkdir -p "$work/$tag"
+  # A checkout, not git archive: the archive leaves out what .gitattributes marks export-ignore (docs, assets).
+  git worktree add --quiet --detach "$work/$tag" "$tag"
+  build "$work/$tag" "$tag" "$tag/" "$out/$tag" "$tag"
+done
+
+# main: HEAD, or a folder given to try the site.
+if [ -n "${DOCS_NEXT_DIR:-}" ]; then
+  mkdir -p "$work/next"
   # shellcheck disable=SC2086
-  git archive "$tag" $archive_paths | tar -x -C "$work/$tag"
-
-  # What built it: the tag, and this pipeline.
-  export CI_COMMIT_REF_NAME="$tag"
-  CI_COMMIT_SHA=$(git rev-parse "$tag^{commit}")
-  export CI_COMMIT_SHA
-  CI_COMMIT_SHORT_SHA=$(git rev-parse --short "$tag^{commit}")
-  export CI_COMMIT_SHORT_SHA
-  CI_COMMIT_TIMESTAMP=$(git log -1 --format=%cI "$tag")
-  export CI_COMMIT_TIMESTAMP
-
-  build "$work/$tag" "$tag" "${site_root}${tag}/" "$out/$tag" "$tag"
-done
-
-# The latest version is also the root of the site.
-latest=""
-if [ "${#versions[@]}" -gt 0 ]; then
-  latest="${versions[-1]}"
-  echo "== root is $latest"
-  build "$work/$latest" "$latest" "$site_root" "$work/root" "$latest"
-  cp -R "$work/root/." "$out/"
+  (cd "$DOCS_NEXT_DIR" && tar -c --exclude=node_modules --exclude=docs/dist --exclude=docs/.astro $copied_paths) | tar -x -C "$work/next"
+else
+  git worktree add --quiet --detach "$work/next" HEAD
 fi
-
-# main.
-for name in CI_COMMIT_REF_NAME CI_COMMIT_SHA CI_COMMIT_SHORT_SHA CI_COMMIT_TIMESTAMP; do
-  unset "$name"
-done
-[ -n "$main_ref" ] && export CI_COMMIT_REF_NAME="$main_ref"
-[ -n "$main_sha" ] && export CI_COMMIT_SHA="$main_sha"
-[ -n "$main_short" ] && export CI_COMMIT_SHORT_SHA="$main_short"
-[ -n "$main_time" ] && export CI_COMMIT_TIMESTAMP="$main_time"
 echo "== documentation of main (next)"
-build "$root" "next" "${site_root}next/" "$out/next" "main"
+build "$work/next" next "next/" "$out/next" main
 
-# Nothing released yet: the root is main.
-if [ -z "$latest" ]; then
-  build "$root" "next" "$site_root" "$work/root" "main"
-  cp -R "$work/root/." "$out/"
+# The root is the latest version, or main when nothing is released with a documentation yet.
+if [ -n "$latest" ]; then
+  echo "== root is $latest"
+  build "$work/$latest" "$latest" "" "$work/root" "$latest"
+else
+  echo "== root is main"
+  build "$work/next" next "" "$work/root" main
 fi
+cp -R "$work/root/." "$out/"
 
-# The selector reads this file.
-{
-  printf '{"latest":%s,"versions":[' "$([ -n "$latest" ] && printf '"%s"' "$latest" || printf 'null')"
-  for ((i = ${#versions[@]} - 1; i >= 0; i--)); do
-    printf '"%s"' "${versions[$i]}"
-    [ "$i" -gt 0 ] && printf ','
-  done
-  printf '],"next":true}\n'
-} >"$out/versions.json"
+# The sitemap is the one of the build of the root: only the latest version is indexed, at the root of the site.
+
+# The selector reads this file (the format of the versions before the current site is kept, so that their selector still works).
+LATEST="$latest" VERSIONS="${versions[*]:-}" node -e '
+  const latest = process.env.LATEST
+  const versions = process.env.VERSIONS.split(" ").filter(Boolean).reverse()
+  process.stdout.write(`${JSON.stringify({ latest: latest || null, versions, next: true })}\n`)
+' >"$out/versions.json"
 
 echo "== site written in $out"
 cat "$out/versions.json"

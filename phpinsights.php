@@ -7,5 +7,5 @@ use StanislasPoisson\DevTools\Insights;
 require __DIR__ . '/vendor/autoload.php';
 
 return Insights::config([
-    'exclude' => ['config', 'stubs'],
+    'exclude' => ['config', 'docs', 'stubs'],
 ]);
