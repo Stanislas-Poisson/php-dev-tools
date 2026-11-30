@@ -7,11 +7,13 @@
   failOnWarning="true"
   failOnRisky="true"
   failOnDeprecation="true">
+
   <testsuites>
     <testsuite name="DevTools">
       <directory>tests</directory>
     </testsuite>
   </testsuites>
+
   <source>
     <include>
       <directory>src</directory>
