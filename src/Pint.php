@@ -29,7 +29,10 @@ final class Pint
         return [
             ...$base,
             ...$project,
-            'rules'  => [...Arrays::map($base, 'rules'), ...Arrays::map($project, 'rules')],
+            'rules'  => [
+                ...Arrays::map($base, 'rules'),
+                ...Arrays::map($project, 'rules'),
+            ],
             'finder' => [
                 ...$baseFinder,
                 ...$projectFinder,
@@ -70,7 +73,15 @@ final class Pint
 
     private static function createDirectory(string $directory): void
     {
-        if (! is_dir($directory) && ! mkdir($directory, 0o775, true) && ! is_dir($directory)) {
+        if (
+            ! is_dir($directory)
+            && ! mkdir(
+                $directory,
+                0o775,
+                true,
+            )
+            && ! is_dir($directory)
+        ) {
             throw new RuntimeException(sprintf('The directory "%s" cannot be created.', $directory));
         }
     }
@@ -95,16 +106,31 @@ final class Pint
         }
 
         try {
-            $content = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+            $content = json_decode(
+                (string) file_get_contents($path),
+                true,
+                512,
+                JSON_THROW_ON_ERROR,
+            );
         }
         catch (JsonException $jsonException) {
             throw new RuntimeException(
-                sprintf('The file "%s" is not valid JSON: %s', $path, $jsonException->getMessage()),
+                sprintf(
+                    'The file "%s" is not valid JSON: %s',
+                    $path,
+                    $jsonException->getMessage(),
+                ),
                 0,
                 $jsonException,
             );
         }
 
-        return is_array($content) ? array_filter($content, is_string(...), ARRAY_FILTER_USE_KEY) : [];
+        return is_array($content)
+            ? array_filter(
+                $content,
+                is_string(...),
+                ARRAY_FILTER_USE_KEY,
+            )
+            : [];
     }
 }

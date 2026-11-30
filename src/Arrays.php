@@ -18,7 +18,13 @@ final class Arrays
     {
         $value = $config[$key] ?? [];
 
-        return is_array($value) ? array_filter($value, is_string(...), ARRAY_FILTER_USE_KEY) : [];
+        return is_array($value)
+            ? array_filter(
+                $value,
+                is_string(...),
+                ARRAY_FILTER_USE_KEY,
+            )
+            : [];
     }
 
     /**
@@ -30,6 +36,8 @@ final class Arrays
     {
         $value = $config[$key] ?? [];
 
-        return is_array($value) ? array_values(array_filter($value, is_string(...))) : [];
+        return is_array($value)
+            ? array_values(array_filter($value, is_string(...)))
+            : [];
     }
 }
