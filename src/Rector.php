@@ -21,22 +21,29 @@ final class Rector
     public static function configure(
         string $root,
         string $php = '8.4',
-        array $paths = ['src', 'tests'],
+        array $paths = [
+            'src',
+            'tests',
+        ],
     ): RectorConfigBuilder {
         $directories = array_map(static fn (string $path): string => $root . '/' . $path, $paths);
 
         return RectorConfig::configure()
             ->withPaths(array_values(array_filter($directories, is_dir(...))))
             ->withCache($root . '/build/rector')
-            ->withPhpSets(...['php' . str_replace('.', '', $php) => true])
+            ->withPhpSets(...[
+                'php' . str_replace(
+                    '.',
+                    '',
+                    $php,
+                ) => true,
+            ])
             ->withPreparedSets(
                 deadCode: true,
                 codeQuality: true,
                 codingStyle: true,
                 typeDeclarations: true,
                 privatization: true,
-                instanceOf: true,
-                earlyReturn: true,
             )
             ->withParallel();
     }
