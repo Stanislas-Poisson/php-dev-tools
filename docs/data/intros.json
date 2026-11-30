@@ -1,0 +1,17 @@
+{
+  "pint": {
+    "about": "Pint is the code style fixer of the PHP projects. This package gives it a base file: the `laravel` preset of Pint with the rules of the zairakai projects on top of it. Pint cannot extend another file, so a project holds a copy of this base, and a test checks that the copy is identical."
+  },
+  "phpstan": {
+    "about": "PHPStan analyses the code without running it. The base runs at the maximum level with the strict rules and the rules for PHPUnit, with no baseline: a project sets its paths and lists, in its own `phpstan.neon`, the errors that it does not follow yet."
+  },
+  "rector": {
+    "about": "Rector changes the code automatically. `Rector::configure()` gives the builder of Rector with the sets of `laravel-dev-tools` for the version of PHP of the project, without the Laravel ones, and the directories `src` and `tests` (the ones that do not exist are left out)."
+  },
+  "phpinsights": {
+    "about": "PHP Insights gives scores to the code, and the four must be 100 %. This base is shared by the PHP projects of zairakai, copied from `zairakai/laravel-dev-tools` and adapted. PSR-12 is the baseline; where PSR-12 is silent, the rules of `pint.json` take precedence, because PHP Insights must not contradict Pint. Most of what the base changes is therefore a rule that it removes."
+  },
+  "markdownlint": {
+    "about": "markdownlint checks the Markdown files: headings, lists, links, code blocks. The base is the same as the one of the JavaScript projects, so that both hold the same Markdown rules. It needs Node.js."
+  }
+}

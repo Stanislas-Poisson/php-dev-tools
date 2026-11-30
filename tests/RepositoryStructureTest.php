@@ -133,6 +133,29 @@ final class RepositoryStructureTest extends TestCase
         self::assertFileExists($this->root($file));
     }
 
+    // Documentation site
+    // ================
+
+    #[Test]
+    public function it_has_the_generator_the_data_and_the_publication_of_the_documentation_site(): void
+    {
+        foreach ([
+            'docs/package.json', 'docs/package-lock.json', 'docs/astro.config.mjs', 'docs/scripts/extract.mjs',
+            'docs/scripts/api.mjs', 'docs/scripts/dump.php', 'docs/scripts/generate.mjs', 'docs/scripts/publish.sh',
+            'docs/data/reasons.json', 'docs/data/descriptions.json', 'docs/data/intros.json', 'docs/data/annotations.json', 'docs/data/site.json',
+            'docs/src/route-middleware.ts', 'docs/src/components/Footer.astro', 'docs/src/components/RepositoryLink.astro',
+            'docs/src/components/VersionSelect.astro', '.github/workflows/docs.yml',
+        ] as $file) {
+            self::assertFileExists($this->root($file));
+        }
+
+        $workflow = (string) file_get_contents($this->root('.github/workflows/docs.yml'));
+
+        self::assertStringContainsString('bash docs/scripts/publish.sh', $workflow);
+        self::assertStringContainsString('shivammathur/setup-php', $workflow);
+        self::assertStringContainsString('DOCS_SITE_ROOT: /php-dev-tools/', $workflow);
+    }
+
     #[Test]
     public function it_has_the_scripts_of_the_other_repositories(): void
     {
@@ -179,6 +202,19 @@ final class RepositoryStructureTest extends TestCase
     }
 
     #[Test]
+    public function it_indexes_only_the_latest_version_and_credits_the_author(): void
+    {
+        $middleware = (string) file_get_contents($this->root('docs/src/route-middleware.ts'));
+        $footer     = (string) file_get_contents($this->root('docs/src/components/Footer.astro'));
+
+        self::assertStringContainsString('canonical', $middleware);
+        self::assertStringContainsString('noindex', $middleware);
+        self::assertStringContainsString('Created by', $footer);
+        self::assertStringContainsString('rel="noopener"', $footer);
+        self::assertStringNotContainsString('noreferrer', $footer);
+    }
+
+    #[Test]
     #[DataProvider('copiedFiles')]
     public function it_keeps_the_copies_of_the_base_identical(string $file): void
     {
@@ -186,6 +222,16 @@ final class RepositoryStructureTest extends TestCase
 
         self::assertSame($reference, (string) file_get_contents($this->root($file)));
         self::assertSame($reference, (string) file_get_contents($this->root('stubs/' . $file)));
+    }
+
+    #[Test]
+    public function it_keeps_the_generated_pages_of_the_documentation_out_of_the_repository_and_of_the_archive(): void
+    {
+        $gitignore = (string) file_get_contents($this->root('.gitignore'));
+
+        foreach (['/docs/node_modules/', '/docs/src/content/docs/', '/docs/src/site.json', '/docs/.dump.json'] as $entry) {
+            self::assertStringContainsString($entry, $gitignore);
+        }
     }
 
     #[Test]
@@ -211,6 +257,18 @@ final class RepositoryStructureTest extends TestCase
         }
     }
 
+    // README and .github/
+    // ================
+
+    #[Test]
+    public function it_opens_the_readme_with_the_banner(): void
+    {
+        $readme = (string) file_get_contents($this->root('README.md'));
+
+        self::assertStringContainsString('assets/banner.png', $readme);
+        self::assertStringStartsWith('<p align="center">', $readme);
+    }
+
     // Settings that must stay
     // ================
 
@@ -225,18 +283,6 @@ final class RepositoryStructureTest extends TestCase
 
         self::assertArrayHasKey('rules', $markdown);
         self::assertStringNotContainsString('max_line_length', $markdown['rules']);
-    }
-
-    // README and .github/
-    // ================
-
-    #[Test]
-    public function it_shows_the_icon_in_the_readme_and_not_the_banner(): void
-    {
-        $readme = (string) file_get_contents($this->root('README.md'));
-
-        self::assertStringContainsString('assets/icon.png', $readme);
-        self::assertStringNotContainsString('banner', $readme);
     }
 
     // Git

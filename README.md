@@ -1,10 +1,11 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/php-dev-tools/main/assets/icon.png" alt="PHP Dev Tools" width="160">
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/php-dev-tools/main/assets/banner.png" alt="PHP Dev Tools: the quality tools of the PHP projects" width="720">
 </p>
 
-# php-dev-tools
+# PHP Dev Tools
 
 [![CI][ci-badge]][ci]
+[![Tests][tests-badge]][ci]
 [![Release][release-badge]][releases]
 [![Packagist][packagist-badge]][packagist]
 [![PHP][php-badge]][packagist]
@@ -28,7 +29,7 @@ A project does not copy the rules of the tools. It has its own small configurati
 
 ## Documentation
 
-The [documentation site][docs] has this guide and the reference of every class, read from the source, for each released version (selector at the top right, `next` is `main`). Build it with `cd docs && npm ci && npm run dev`.
+The [documentation site][docs] has the settings of every tool (value, what it does and why), the thin file to copy for each one, and the reference of every class, for each released version (selector at the top right, `next` is `main`). It is generated from the configuration files: see [CONTRIBUTING.md](CONTRIBUTING.md#documentation-site).
 
 ## Requirements
 
@@ -54,77 +55,7 @@ The commands, the Git hooks and the `make` targets are not in this package: they
 
 ## Extending the base
 
-<details>
-<summary>Configuration examples for each tool</summary>
-
-### Pint
-
-Pint cannot extend another file, and the editor reads only the `pint.json` of the project. So the `pint.json` of a project is a **copy** of `config/pint.json`, the file of this package (`stubs/pint.json` is the same file). The editor then applies the rules without any setting.
-
-The copy is brought up to date when this package changes, and checked against the base: the command that does it comes with the package of the commands. A project that has to change a rule keeps its changes apart, and the copy is generated from the base and from them. Here is the format that `Pint::merge()` understands: its `rules` replace the ones of the base by name, and the `exclude` of its `finder` is added to the one of the base (`build` and `vendor` are always excluded):
-
-```json
-{
-  "rules": {
-    "yoda_style": false
-  },
-  "finder": {
-    "exclude": ["data"]
-  }
-}
-```
-
-`Pint::write($root)` merges the base and the file of the project, and writes the result in `build/pint.json`.
-
-### PHPStan
-
-```neon
-includes:
-    - vendor/stanislas-poisson/php-dev-tools/config/phpstan.neon
-
-parameters:
-    paths:
-        - src
-        - tests
-```
-
-### Rector
-
-```php
-use StanislasPoisson\DevTools\Rector;
-
-return Rector::configure(__DIR__, php: '8.4')
-    ->withSkip([SomeRector::class => [__DIR__ . '/src/Entity']]);
-```
-
-`Rector::configure()` returns the builder of Rector, with the sets of `laravel-dev-tools` for the version of PHP and without the Laravel ones. The directories are `src` and `tests`, and the ones that do not exist are left out.
-
-### PHP Insights
-
-```php
-use StanislasPoisson\DevTools\Insights;
-
-return Insights::config([
-    'exclude' => ['config/reference.php'],
-    'config'  => [
-        SomeSniff::class => ['exclude' => ['src/Models']],
-    ],
-]);
-```
-
-The lists `remove` and `exclude` are added to the ones of the base. The keys of `add`, `config` and `requirements` replace the ones of the base. Any other key replaces the base. The base asks for 100 % everywhere, and removes the rules that contradict Pint.
-
-A file must not be excluded to hide an error: write why next to each exclusion.
-
-### markdownlint
-
-```json
-{
-  "extends": "./vendor/stanislas-poisson/php-dev-tools/config/.markdownlint.json"
-}
-```
-
-</details>
+The format of the Pint file of a project, `Rector::configure()` and the way `Insights::config()` merges the overrides and handles the deprecated fixers are in the guide [Changing the base](https://stanislas-poisson.github.io/php-dev-tools/guides/changing-the-base/).
 
 ## Known limits
 
@@ -134,6 +65,9 @@ A file must not be excluded to hide an error: write why next to each exclusion.
 ## Versioning
 
 The package follows [Semantic Versioning](https://semver.org/). Require it with `^2.0`.
+
+<details>
+<summary>What a major, a minor and a patch version change</summary>
 
 **A major version** changes what a project writes or calls:
 
@@ -145,6 +79,8 @@ The package follows [Semantic Versioning](https://semver.org/). Require it with 
 **A minor version** can add an option, and **can add or tighten a rule** of the base, or raise the version of a tool: a project that was green can turn red. The release notes list these changes, and a project that does not want to follow can keep the version it has.
 
 **A patch version** fixes a defect without changing what the tools ask for.
+
+</details>
 
 ## Development
 
@@ -171,6 +107,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
 
 [ci-badge]: https://img.shields.io/github/actions/workflow/status/Stanislas-Poisson/php-dev-tools/ci.yml?branch=main&label=CI
 [ci]: https://github.com/Stanislas-Poisson/php-dev-tools/actions/workflows/ci.yml
+[tests-badge]: https://img.shields.io/github/check-runs/Stanislas-Poisson/php-dev-tools/main?nameFilter=Tests%20(PHP%208.4)&label=tests
 [release-badge]: https://img.shields.io/github/v/release/Stanislas-Poisson/php-dev-tools
 [releases]: https://github.com/Stanislas-Poisson/php-dev-tools/releases
 [packagist-badge]: https://img.shields.io/packagist/v/stanislas-poisson/php-dev-tools

@@ -32,6 +32,13 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      # The site reads the configs and the classes of the package: PHP and Composer next to Node.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer:v2
+          coverage: none
+
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -39,6 +46,7 @@ jobs:
       - name: Build every version and main
         env:
           DOCS_SITE_ROOT: /php-dev-tools/
+          DOCS_SITE_URL: https://stanislas-poisson.github.io
           GITHUB_SHA: ${{ github.sha }}
         run: bash docs/scripts/publish.sh
 

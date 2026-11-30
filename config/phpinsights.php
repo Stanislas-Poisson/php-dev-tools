@@ -24,13 +24,18 @@ use PHP_CodeSniffer\Standards\Generic\Sniffs\Files\LineLengthSniff;
 use PHP_CodeSniffer\Standards\Generic\Sniffs\Strings\UnnecessaryStringConcatSniff;
 use PHP_CodeSniffer\Standards\PEAR\Sniffs\WhiteSpace\ScopeClosingBraceSniff;
 use PHP_CodeSniffer\Standards\PSR12\Sniffs\Classes\ClassInstantiationSniff;
-use PhpCsFixer\Fixer\Basic\BracesFixer;
+use PhpCsFixer\Fixer\Basic\BracesPositionFixer;
+use PhpCsFixer\Fixer\Basic\NoMultipleStatementsPerLineFixer;
+use PhpCsFixer\Fixer\ControlStructure\ControlStructureBracesFixer;
+use PhpCsFixer\Fixer\ControlStructure\ControlStructureContinuationPositionFixer;
 use PhpCsFixer\Fixer\Import\OrderedImportsFixer;
+use PhpCsFixer\Fixer\LanguageConstruct\DeclareParenthesesFixer;
+use PhpCsFixer\Fixer\LanguageConstruct\SingleSpaceAroundConstructFixer;
 use PhpCsFixer\Fixer\Operator\BinaryOperatorSpacesFixer;
-use PhpCsFixer\Fixer\Operator\NewWithBracesFixer;
 use PhpCsFixer\Fixer\Operator\NewWithParenthesesFixer;
 use PhpCsFixer\Fixer\StringNotation\SingleQuoteFixer;
 use PhpCsFixer\Fixer\Whitespace\MethodChainingIndentationFixer;
+use PhpCsFixer\Fixer\Whitespace\StatementIndentationFixer;
 use SlevomatCodingStandard\Sniffs\Classes\SuperfluousAbstractClassNamingSniff;
 use SlevomatCodingStandard\Sniffs\Classes\SuperfluousExceptionNamingSniff;
 use SlevomatCodingStandard\Sniffs\Classes\SuperfluousInterfaceNamingSniff;
@@ -91,7 +96,6 @@ return [
         // Pint enforces new_with_parentheses: false - no () on new Class.
         // All three sniffs/fixers below would force () - Pint wins.
         NewWithParenthesesFixer::class,
-        NewWithBracesFixer::class,
         ClassInstantiationSniff::class,
 
         // ── Import ordering ──────────────────────────────────────────────────
@@ -118,8 +122,15 @@ return [
         // Pint controls both - Insights must not interfere.
         // PEAR\ScopeClosingBraceSniff: flags `() {}` compact constructor bodies
         ScopeClosingBraceSniff::class,
-        // BracesFixer: forces `} else {` same line and expands empty bodies
-        BracesFixer::class,
+        // BracesFixer (forces `} else {` on one line and expands empty bodies) is deprecated: Insights::config() removes it
+        // by itself. Its successors are removed here so that they are not added in its place: Pint controls the braces.
+        BracesPositionFixer::class,
+        ControlStructureBracesFixer::class,
+        ControlStructureContinuationPositionFixer::class,
+        DeclareParenthesesFixer::class,
+        NoMultipleStatementsPerLineFixer::class,
+        SingleSpaceAroundConstructFixer::class,
+        StatementIndentationFixer::class,
 
         // ── String concatenation ──────────────────────────────────────────────
         // PSR-12 is silent on concat style.
