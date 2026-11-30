@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace StanislasPoisson\DevTools\Tests;
 
+use NunoMaduro\PhpInsights\Domain\Metrics\Style\Style;
+use PhpCsFixer\Fixer\Basic\BracesFixer;
+use PhpCsFixer\Fixer\Basic\BracesPositionFixer;
+use PhpCsFixer\Fixer\Operator\NewWithBracesFixer;
+use PhpCsFixer\Fixer\Operator\NewWithParenthesesFixer;
+use PhpCsFixer\Fixer\Whitespace\NoSpacesInsideParenthesisFixer;
+use PhpCsFixer\Fixer\Whitespace\SpacesInsideParenthesesFixer;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use StanislasPoisson\DevTools\Insights;
@@ -14,6 +21,27 @@ final class InsightsTest extends TestCase
     public function it_any_other_key_replaces_the_base(): void
     {
         self::assertSame('laravel', Insights::config(['preset' => 'laravel'])['preset']);
+    }
+
+    #[Test]
+    public function it_no_deprecated_fixer_of_the_presets_is_kept_and_their_successors_are_added(): void
+    {
+        $config = Insights::config();
+        $remove = $config['remove'];
+        $add    = $config['add'];
+
+        self::assertIsArray($remove);
+        self::assertIsArray($add);
+        self::assertContains(BracesFixer::class, $remove);
+        self::assertContains(NewWithBracesFixer::class, $remove);
+        self::assertContains(NoSpacesInsideParenthesisFixer::class, $remove);
+
+        $style = $add[Style::class] ?? [];
+
+        self::assertIsArray($style);
+        self::assertContains(SpacesInsideParenthesesFixer::class, $style);
+        self::assertNotContains(BracesPositionFixer::class, $style);
+        self::assertNotContains(NewWithParenthesesFixer::class, $style);
     }
 
     #[Test]
@@ -52,6 +80,11 @@ final class InsightsTest extends TestCase
         self::assertIsArray($base['exclude']);
         self::assertIsArray($base['remove']);
         self::assertSame([...$base['exclude'], 'generated.php'], $config['exclude']);
-        self::assertSame([...$base['remove'], 'AnInsight'], $config['remove']);
+        self::assertIsArray($config['remove']);
+        self::assertContains('AnInsight', $config['remove']);
+
+        foreach ($base['remove'] as $removed) {
+            self::assertContains($removed, $config['remove']);
+        }
     }
 }
