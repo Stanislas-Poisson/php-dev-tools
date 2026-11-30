@@ -94,7 +94,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
 ## Roadmap
 
 1. The configurations ([#3](https://github.com/Stanislas-Poisson/php-dev-tools/issues/3)), the community files ([#2](https://github.com/Stanislas-Poisson/php-dev-tools/issues/2)) and the first stable version, `1.0.0`: done.
-2. The settings alone, like `js-dev-tools`: the command, the hooks and the Makefile leave for a package of the commands.
+2. The settings alone, like `js-dev-tools`: the command, the hooks and the Makefile leave for a package of the commands ([#59](https://github.com/Stanislas-Poisson/php-dev-tools/issues/59)), in `2.0.0`: done.
 3. A package of the commands for the projects without Laravel (KMark, PPTX-Enigma and French-Postal-Code-Package).
 
 ## Statistics
