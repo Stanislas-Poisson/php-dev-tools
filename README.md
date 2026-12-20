@@ -91,19 +91,39 @@ composer quality   # the package passes its own tools
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
 
-## Roadmap
-
-1. The configurations ([#3](https://github.com/Stanislas-Poisson/php-dev-tools/issues/3)), the community files ([#2](https://github.com/Stanislas-Poisson/php-dev-tools/issues/2)) and the first stable version, `1.0.0`: done.
-2. The settings alone, like `js-dev-tools`: the command, the hooks and the Makefile leave for a package of the commands ([#59](https://github.com/Stanislas-Poisson/php-dev-tools/issues/59)), in `2.0.0`: done.
-3. A package of the commands for the projects without Laravel (KMark, PPTX-Enigma and French-Postal-Code-Package).
-
 ## Statistics
 
-![Statistics of php-dev-tools][stats-card]
+<details>
+<summary>Show the statistics</summary>
+
+<p>
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/projects/php-dev-tools.svg" width="420" alt="Statistics of php-dev-tools" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/php-dev-tools/activity.svg" width="420" alt="Activity of php-dev-tools" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/php-dev-tools/punch-card.svg" width="420" alt="Punch card of php-dev-tools" />
+  <img src="https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/charts/projects/php-dev-tools/releases.svg" width="420" alt="Releases of php-dev-tools" />
+</p>
+
+</details>
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 Stanislas Poisson.
+MIT - see [LICENSE](LICENSE).
+
+<img src="https://avatars.githubusercontent.com/u/3681410" width="80" height="80" alt="Stanislas Poisson" />
+
+### Stanislas Poisson - Zairakai
+
+*Software developer who streams on Twitch as **Zairakai**, mixing code and
+games with the chat.*
+
+[![GitHub](https://img.shields.io/badge/GitHub-Stanislas--Poisson-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Stanislas-Poisson)
+[![GitLab](https://img.shields.io/badge/GitLab-Stanislas--Poisson-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/Stanislas-Poisson)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-stanislasp-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/stanislasp/)
+[![Twitch](https://img.shields.io/badge/Twitch-zairakai-9146FF?style=flat-square&logo=twitch&logoColor=white)](https://twitch.tv/zairakai)
+[![Linktree](https://img.shields.io/badge/Linktree-Zairakai-43E55E?style=flat-square&logo=linktree&logoColor=white)](https://linktr.ee/Zairakai)
+[![Support the stream](https://img.shields.io/badge/Support-the_stream-FF5A5F?style=flat-square)](https://pots.lydia.me/collect/pots?id=18363-dons-stream)
+
+<!-- Badges -->
 
 [ci-badge]: https://img.shields.io/github/actions/workflow/status/Stanislas-Poisson/php-dev-tools/ci.yml?branch=main&label=CI
 [ci]: https://github.com/Stanislas-Poisson/php-dev-tools/actions/workflows/ci.yml
@@ -117,4 +137,3 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the details.
 [license]: LICENSE
 [docs-badge]: https://img.shields.io/badge/docs-online-blue
 [docs]: https://stanislas-poisson.github.io/php-dev-tools/
-[stats-card]: https://raw.githubusercontent.com/Stanislas-Poisson/Stanislas-Poisson/main/assets/projects/php-dev-tools.svg

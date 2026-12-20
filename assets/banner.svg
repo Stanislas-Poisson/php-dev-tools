@@ -21,12 +21,13 @@
 </g>
 </g>
 <text x="440" y="270" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-weight="700" font-size="72" fill="#FFFFFF">PHP Dev Tools</text>
-<text x="444" y="340" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-size="34" fill="#FFFFFF" fill-opacity=".85">The quality tools of the PHP projects.</text>
-<rect x="120" y="490" width="118" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="179" y="525" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Pint</text>
-<rect x="254.0" y="490" width="164" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="336" y="525" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">PHPStan</text>
-<rect x="434.0" y="490" width="149" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="508.5" y="525" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Rector</text>
-<rect x="599.0" y="490" width="242" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="720" y="525" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">PHP Insights</text>
-<rect x="857.0" y="490" width="242" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="978" y="525" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">markdownlint</text>
+<text x="444" y="340" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-size="30" fill="#FFFFFF" fill-opacity=".85">The shared quality settings of PHP projects</text>
+<text x="444" y="380" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-size="30" fill="#FFFFFF" fill-opacity=".85">without Laravel: Pint, PHPStan at max level,</text>
+<text x="444" y="420" font-family="'Segoe UI', 'DejaVu Sans', sans-serif" font-size="30" fill="#FFFFFF" fill-opacity=".85">Rector, PHP Insights and markdownlint.</text>
+<rect x="120" y="458" width="242" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="241" y="493" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Code quality</text>
+<rect x="378" y="458" width="118" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="437" y="493" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Pint</text>
+<rect x="512" y="458" width="164" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="594" y="493" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">PHPStan</text>
+<rect x="692" y="458" width="149" height="52" rx="26" fill="#FFFFFF" fill-opacity=".18" stroke="#FFFFFF" stroke-opacity=".40" stroke-width="2"/><text x="766.5" y="493" text-anchor="middle" font-family="'DejaVu Sans', sans-serif" font-size="24" fill="#FFFFFF">Rector</text>
 </g>
 <rect x="2" y="2" width="1276" height="636" rx="30" fill="none" stroke="#94A3B8" stroke-opacity=".55" stroke-width="4"/>
 </svg>
