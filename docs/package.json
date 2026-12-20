@@ -9,13 +9,13 @@
     "dev": "node scripts/generate.mjs && astro dev"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "7.3.10",
-    "@astrojs/starlight": "0.43.2",
-    "astro": "7.4.13",
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/starlight": "0.43.3",
+    "astro": "7.5.2",
     "markdownlint": "0.42.2",
     "neon-js": "1.1.2",
     "php-parser": "3.7.0",
     "rehype-external-links": "3.0.0",
-    "shiki": "4.6.0"
+    "shiki": "4.6.1"
   }
 }

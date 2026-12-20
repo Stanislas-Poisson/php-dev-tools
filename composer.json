@@ -41,15 +41,15 @@
     ],
     "require": {
         "php": ">=8.4",
-        "laravel/pint": "^1.32.3",
+        "laravel/pint": "^1.33.0",
         "nunomaduro/phpinsights": "^2.12",
-        "phpstan/phpstan": "^2.3.7",
-        "phpstan/phpstan-phpunit": "^2.1.5",
-        "phpstan/phpstan-strict-rules": "^2.1.2",
-        "rector/rector": "^2.9.2"
+        "phpstan/phpstan": "^2.4.0",
+        "phpstan/phpstan-phpunit": "^2.1.11",
+        "phpstan/phpstan-strict-rules": "^2.1.3",
+        "rector/rector": "^2.9.4"
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.5.45"
+        "phpunit/phpunit": "^12.5.50"
     },
     "autoload": {
         "psr-4": {
