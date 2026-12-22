@@ -65,15 +65,21 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
         },
-        "audit": {
-            "ignore-severity": [
-                "low",
-                "medium"
-            ]
-        },
         "optimize-autoloader": true,
         "platform": {
             "php": "8.4.0"
+        },
+        "policy": {
+            "advisories": {
+                "ignore-severity": {
+                    "low": {
+                        "on-audit": false
+                    },
+                    "medium": {
+                        "on-audit": false
+                    }
+                }
+            }
         },
         "preferred-install": "dist",
         "process-timeout": 0,
